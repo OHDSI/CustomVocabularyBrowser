@@ -27,7 +27,10 @@ export async function buildSite() {
   }
   await rm(DIST_ROOT, { recursive: true, force: true });
   await mkdir(DIST_ROOT, { recursive: true });
-  await cp(path.join(BROWSER_ROOT, "index.html"), path.join(DIST_ROOT, "index.html"));
+  // Keep the verification file at the project root across Pages deployments.
+  for (const name of ["index.html", "guide.html", "google226e4fc91de574f6.html"]) {
+    await cp(path.join(BROWSER_ROOT, name), path.join(DIST_ROOT, name));
+  }
   for (const [name, allowed] of Object.entries(ASSET_RULES)) {
     await copyAssets(path.join(BROWSER_ROOT, name), path.join(DIST_ROOT, name), allowed);
   }
