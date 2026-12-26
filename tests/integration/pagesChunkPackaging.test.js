@@ -27,6 +27,10 @@ test("Public packaging excludes synthetic split metadata; explicit adapter resol
   }
   await writeFile(path.join(temporary, "package.json"), '{"type":"module"}\n');
   await writeFile(path.join(browser, "index.html"), "<!doctype html><title>Synthetic test</title>\n");
+  const verificationFile = "google226e4fc91de574f6.html";
+  for (const name of ["guide.html", verificationFile]) {
+    await cp(path.join(projectRoot, "browser", name), path.join(browser, name));
+  }
   const csv = ["mapping_concept_id,mapping_concept_code,predicate_id,confidence", ...Array.from({length: 40}, (_, i) => `${i+1},0007|| - ||ALPHA_VOC|| - ||CODE-B|| - ||SECOND_VOC,skos:broadMatch,1`)].join("\n") + "\n";
   await writeFile(path.join(source, "ALPHA", "Ontology", "mapping_metadata.csv"), csv);
   const manifest = await buildBrowserData({ source, output: data, metadataChunkLimitBytes: 4096, ...fixtureProvenance });
@@ -39,6 +43,9 @@ test("Public packaging excludes synthetic split metadata; explicit adapter resol
   assert.equal(expected.length, 40);
   await execute(process.execPath, [path.join(scripts, "build-site.mjs")], { cwd: temporary });
   const dist = path.join(temporary, "dist");
+  assert.equal(await readFile(path.join(dist, "guide.html"), "utf8"), await readFile(path.join(browser, "guide.html"), "utf8"));
+  await stat(path.join(dist, "css", "guide.css"));
+  assert.equal(await readFile(path.join(dist, verificationFile), "utf8"), `google-site-verification: ${verificationFile}`);
   await assert.rejects(stat(path.join(dist, "data")), { code: "ENOENT" });
   const loadedManifest = JSON.parse(await readFile(path.join(data,"manifest.json"),"utf8"));
   Object.defineProperty(loadedManifest, "__origin", {value:{mode:"local",baseUrl:"https://example.test/site-name/data/"}});
