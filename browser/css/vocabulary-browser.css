@@ -1223,3 +1223,13 @@ h2, h3, h4, .field-label { font-family: "Roboto Condensed", Arial, sans-serif; }
 .results-scroll-controls > button { flex: 0 0 2.75rem; min-height: 2.75rem; padding: .25rem; font-size: 1.15rem; }
 #results-frame:focus-visible, .results-scroll-controls :focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
 @media (max-width: 34rem) { .results-scroll-controls { gap: .35rem; padding-inline: .4rem; } .results-scroll-controls > span { max-width: 3.5rem; line-height: 1.1; } }
+
+.site-header .guide-link {
+  display: inline-block;
+  padding: .2rem .35rem;
+  color: #17280c;
+  font-weight: 750;
+  text-underline-offset: .18em;
+}
+
+.site-header .guide-link:hover { text-decoration-thickness: .15em; }
