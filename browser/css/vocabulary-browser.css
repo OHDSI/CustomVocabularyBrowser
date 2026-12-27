@@ -1224,12 +1224,35 @@ h2, h3, h4, .field-label { font-family: "Roboto Condensed", Arial, sans-serif; }
 #results-frame:focus-visible, .results-scroll-controls :focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
 @media (max-width: 34rem) { .results-scroll-controls { gap: .35rem; padding-inline: .4rem; } .results-scroll-controls > span { max-width: 3.5rem; line-height: 1.1; } }
 
-.site-header .guide-link {
-  display: inline-block;
-  padding: .2rem .35rem;
-  color: #17280c;
-  font-weight: 750;
-  text-underline-offset: .18em;
+.site-header .project-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  max-width: 100%;
+  gap: .55rem;
+  margin-left: auto;
 }
-
-.site-header .guide-link:hover { text-decoration-thickness: .15em; }
+.project-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: #17280c;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 2.45rem;
+  padding: .45rem .7rem;
+  border: 1px solid #486621;
+  border-radius: .25rem;
+  background: rgb(255 255 255 / 80%);
+  text-decoration: none;
+}
+.project-links a:hover { background: #fff; }
+.project-links a:focus-visible { outline: 3px solid #17280c; outline-offset: 2px; }
+@media (max-width: 68rem) {
+  .site-header { flex-wrap: wrap; gap: .75rem; }
+  .site-header .daily-wisdom { order: 1; max-width: none; flex-basis: 100%; }
+}
+@media (max-width: 48rem) {
+  .site-header .project-links { margin-left: 0; }
+}
