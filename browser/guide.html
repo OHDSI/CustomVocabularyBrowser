@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; style-src 'self'; font-src 'self'; form-action 'none'">
     <title>How to use the Custom Vocabulary Browser | OHDSI</title>
-    <meta name="description" content="Follow a Diagnostic ECG mapping in a custom OMOP vocabulary. Learn to open a package, distinguish source and target concepts, check provenance and share a review.">
+    <meta name="description" content="Use the Custom Vocabulary Browser to distinguish PHQ-9 from PHQ-2, verify an OMOP mapping in Athena and trace the source record without SQL.">
     <link rel="stylesheet" href="css/vocabulary-browser.css">
     <link rel="stylesheet" href="css/guide.css">
   </head>
@@ -21,12 +21,12 @@
     <main>
       <p class="kicker">OHDSI · Step-by-step guide</p>
       <h1>How to review a custom OMOP vocabulary</h1>
-      <p class="intro">You search for <code>WF100002</code> and find two concepts called <strong>Diagnostic ECG</strong>.
-        Which one is the mapping target?</p>
-      <p>Use the Custom Vocabulary Browser to follow a mapping, check its source and give a colleague the evidence
-        behind your decision. You can do this without SQL or a local OMOP database.</p>
+      <p class="intro">A site calls its questionnaire <strong>PHQ</strong>. Your study needs the nine-item version.
+        Which record identifies PHQ-9, and how can you check the mapping?</p>
+      <p>Follow the source code from a custom vocabulary to its target in Athena.
+        Then share the exact record with the person who will review the mapping.</p>
       <nav class="guide-sections" aria-label="On this page">
-        <a href="#walkthrough">Try the ECG example</a>
+        <a href="#walkthrough">Try the PHQ-9 example</a>
         <a href="#sources">Load your data</a>
         <a href="#search">Refine a search</a>
         <a href="#review">Review and share</a>
@@ -34,35 +34,39 @@
       </nav>
 
       <section id="walkthrough" aria-labelledby="example-heading">
-        <h2 id="example-heading">Trace a mapping from source to target</h2>
-        <p>The example opens the public WAVEFORM package at a fixed revision of TuftsCTSI/CVB.
+        <h2 id="example-heading">Find the right questionnaire and verify its mapping</h2>
+        <p>The example uses a fixed snapshot of the PSYCHIATRY package in the TuftsCTSI/CVB archive.
           If you use <strong>Remember vocabulary on this device</strong>, open the example in a private window
           to avoid replacing your saved copy.</p>
-        <a class="try-example" href="./?repository=TuftsCTSI%2FCVB&amp;ref=a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd&amp;vocabulary=WAVEFORM&amp;q=WF100002" target="_blank" rel="noopener noreferrer">Open the ECG example <span>(new tab)</span></a>
+        <a class="try-example" href="./?repository=TuftsCTSI%2FCVB&amp;ref=a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd&amp;vocabulary=PSYCHIATRY&amp;q=PHQ" target="_blank" rel="noopener noreferrer">Search for PHQ <span>(new tab)</span></a>
         <ol class="steps">
-          <li><strong>Compare the two results.</strong> The link sets <strong>Package scope</strong> to WAVEFORM and searches for
-            <code>WF100002</code>. Check the <strong>Concept ID</strong> and <strong>Standard</strong> columns.
-            On a narrow screen, use <strong>Scroll columns</strong> to see both fields.</li>
-          <li><strong>Open the source.</strong> Select <code>2081500002</code>. Under <strong>Concept identity</strong>,
-            check that the domain is Procedure and the status is Non-standard (blank).</li>
-          <li><strong>Locate the original record.</strong> Under <strong>Source provenance</strong>, expand
-            <strong>File provenance</strong>. Compare the package, file and row with
-            <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/WAVEFORM/Ontology/concept_delta.csv#L3">row 3 of concept_delta.csv</a>.</li>
-          <li><strong>Follow the mapping.</strong> Scroll to <strong>Relationships</strong>. Under
-            <strong>Maps to</strong>, select <strong>Diagnostic ECG (2082499974)</strong>. The title stays the same.
-            The ID changes and the status now reads <strong>Standard (S)</strong>.</li>
-          <li><strong>Check the reverse direction.</strong> Under <strong>Mapped from</strong>, find the original ID
-            <code>2081500002</code>. The target also maps to itself, so compare the IDs carefully.</li>
+          <li><strong>Compare the three matches.</strong> The first search returns PHQ, PHQ-2 and PHQ-9.
+            The exact match for <code>PHQ</code> names the general questionnaire. It does not specify the version.</li>
+          <li><strong>Narrow the search.</strong> Replace <code>PHQ</code> with <code>PHQ-9</code>.
+            One result remains. Its <strong>Match reason</strong> is <strong>Exact synonym</strong>.
+            On a narrow screen, use <strong>Scroll columns</strong> to see that field.</li>
+          <li><strong>Open the result.</strong> Under <strong>Concept identity</strong>, check the source code
+            <code>PSYWG10052</code> and concept ID <code>2071500052</code>. Under <strong>Synonyms</strong>,
+            find <code>PHQ-9</code>.</li>
+          <li><strong>Check the source.</strong> Expand <strong>File provenance</strong> under
+            <strong>Source provenance</strong>. Compare the code and ID with
+            <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_delta.csv#L53">row 53 of concept_delta.csv</a>.</li>
+          <li><strong>Verify the target.</strong> Under <strong>Relationships</strong>, find
+            <strong>Maps to</strong>. Select <strong>View in Athena</strong> to check the target name,
+            vocabulary and validity against the release you use.</li>
         </ol>
         <figure>
-          <figcaption>Diagnostic ECG · WF100002</figcaption>
+          <figcaption>PHQ-9 · Two OMOP concept IDs, one mapping</figcaption>
           <div class="mapping">
-            <div><strong>2081500002</strong>Non-standard source</div>
+            <div><strong>2071500052</strong>PSYCHIATRY source</div>
             <div class="direction">Maps to <span aria-hidden="true">→</span></div>
-            <div><strong>2082499974</strong>Standard target in WAVEFORM</div>
+            <div><strong>44804610</strong>SNOMED target</div>
           </div>
-          <p>The <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/WAVEFORM/Ontology/concept_relationship_delta.csv#L5">relationship row</a> identifies the target.
-            Here, <code>S</code> means standard within WAVEFORM. Check the vocabulary release used by your study before adopting this ID in an ETL rule or cohort definition.</p>
+          <p>The <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_relationship_delta.csv#L117">relationship row</a>
+            links the two IDs. The <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Mappings/psych_mapping.csv#L63">mapping record</a>
+            identifies the nine-item questionnaire. A total score is a separate observation.</p>
+          <p><strong>Review decision.</strong> If the site supplies only “PHQ”, ask which version it uses
+            before applying the PHQ-9 mapping.</p>
         </figure>
       </section>
 
@@ -97,8 +101,8 @@
         <ol>
           <li>Enter a concept ID, code, name or synonym under <strong>Search concepts</strong>. Check
             <strong>Match reason</strong> to distinguish an exact code from a similar name.</li>
-          <li>Try <strong>Standard concept</strong> and select <strong>S - Standard</strong> in the ECG example.
-            Only the target remains. Choose <strong>Reset filters</strong> to see both rows again.
+          <li>Search for <code>PHQ</code> again. Under <strong>Domain</strong>, select <strong>Measurement</strong>.
+            PHQ-2 and PHQ-9 remain. Choose <strong>Reset filters</strong> to see all three results.
             <strong>Clear</strong> removes just the search text.</li>
           <li>Use <strong>Source system</strong> for the origin of the code and <strong>Vocabulary</strong> for its OMOP
             vocabulary ID. Two choices in one filter include either value. Choices across filters must all match.</li>
@@ -113,9 +117,8 @@
         <h3>Check the package</h3>
         <p>Open <strong>Vocabulary quality control</strong> and choose <strong>Run quality checks</strong>.
           Check the scope, errors and warnings. Use <strong>Download full quality report</strong> to keep the findings.</p>
-        <p>In the ECG example, look for the warning on row 38. It flags the shared code. You have already traced
-          the two IDs through <strong>Maps to</strong>, so you can explain why the records differ. Check with the
-          package maintainer before merging or dropping either record.</p>
+        <p>Quality checks cover the selected packages. To investigate a warning, match the file and row
+          in the report to the record you are reviewing. A warning elsewhere in the package may concern a different code.</p>
         <h3>Share a record</h3>
         <p>In <strong>Concept details</strong>, use <strong>Copy concept ID</strong> for a single identifier.
           For a public source, <strong>Copy concept link</strong> includes the search context.
