@@ -8,27 +8,26 @@ packages maintained outside Athena without writing SQL or setting up a database.
 **[Step-by-step guide](https://ohdsi.github.io/CustomVocabularyBrowser/guide.html)** ·
 [Use your own CSV files](https://ohdsi.github.io/CustomVocabularyBrowser/guide.html#sources)
 
-## Try it with Diagnostic ECG
+## Try it with PHQ-9
 
-Two concepts share the name **Diagnostic ECG** and code `WF100002`. Which one
-is the mapping target? Follow the relationship to find out.
+A site uses the label **PHQ** for a questionnaire. Your study needs the
+nine-item version. Which record identifies it, and where does it map?
 
 If you have a remembered vocabulary, open this example in a private window to
 keep your saved copy. Loading another source can replace it.
 
-1. [Open the WAVEFORM example](https://ohdsi.github.io/CustomVocabularyBrowser/?repository=TuftsCTSI%2FCVB&ref=a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd&vocabulary=WAVEFORM&q=WF100002).
-   The link selects a fixed revision of TuftsCTSI/CVB and searches for `WF100002`.
-2. Compare the **Concept ID** and **Standard** columns. Select the non-standard
-   source ID `2081500002`.
-3. Expand **File provenance** under **Source provenance**. The source record
-   is on row 3 of `WAVEFORM/Ontology/concept_delta.csv`.
-4. Under **Relationships**, follow **Maps to** to **Diagnostic ECG (2082499974)**.
-   Confirm **Standard (S)** in **Concept identity** and find the source ID under
-   **Mapped from**. The package assigns this status. Check your project's
-   vocabulary release before using the target.
-5. Close the details. Open **Vocabulary quality control** and select **Run
-   quality checks**. The warning on row 38 flags the shared code. The mapping
-   you just traced explains why these rows have distinct roles.
+1. [Search for PHQ in PSYCHIATRY](https://ohdsi.github.io/CustomVocabularyBrowser/?repository=TuftsCTSI%2FCVB&ref=a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd&vocabulary=PSYCHIATRY&q=PHQ).
+   This snapshot contains three matches: PHQ, PHQ-2 and PHQ-9.
+2. Change the search to `PHQ-9`. Open the single **Exact synonym** match.
+   Its source code is `PSYWG10052` and its concept ID is `2071500052`.
+3. Expand **File provenance** to check the [source row](https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_delta.csv#L53).
+4. Under **Relationships**, find **Maps to** and choose **View in Athena**.
+   The [mapping](https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_relationship_delta.csv#L117)
+   points to OMOP concept ID `44804610` in the SNOMED vocabulary.
+
+The mapping identifies the questionnaire. If the site supplies only “PHQ”,
+confirm the version with the site before using the PHQ-9 mapping. A total
+score needs its own record.
 
 ## Contents
 
@@ -527,7 +526,7 @@ fonts into `dist/`; it does not copy a local `browser/data/` folder.
 │   ├── css/                 # application styles
 │   ├── fonts/               # locally bundled font and font license
 │   ├── js/                  # model, services, store, URL state, and UI modules
-│   ├── guide.html           # step-by-step guide with a pinned WAVEFORM example
+│   ├── guide.html           # step-by-step guide with a pinned PHQ-9 example
 │   └── index.html
 ├── scripts/                 # build, validation, benchmark, and local server
 ├── tests/                   # unit, integration, and generated-fixture helpers
