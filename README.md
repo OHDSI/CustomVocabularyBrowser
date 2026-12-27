@@ -1,11 +1,33 @@
 # [Custom Vocabulary Browser](https://ohdsi.github.io/CustomVocabularyBrowser/)
 
-Custom Vocabulary Browser is a static web application for finding and reviewing
-OMOP-compatible concepts maintained outside the standard Athena distribution.
-On first use it loads TuftsCTSI/CVB@main from GitHub at runtime. A remembered copy
-takes priority unless the URL explicitly selects a different source. Users can
-choose another public GitHub repository, a local CSV folder, or clear the source. The application repository and
-new site builds contain code and static assets only, never vocabulary packages.
+Find a custom OMOP concept, follow its mappings and trace it back to the source
+file and row. Vocabulary curators, ETL developers and researchers can review
+packages maintained outside Athena without writing SQL or setting up a database.
+
+**[Open the browser](https://ohdsi.github.io/CustomVocabularyBrowser/)** ·
+**[Step-by-step guide](https://ohdsi.github.io/CustomVocabularyBrowser/guide.html)** ·
+[Use your own CSV files](https://ohdsi.github.io/CustomVocabularyBrowser/guide.html#sources)
+
+## Try it with PHQ-9
+
+A site uses the label **PHQ** for a questionnaire. Your study needs the
+nine-item version. Which record identifies it, and where does it map?
+
+If you have a remembered vocabulary, open this example in a private window to
+keep your saved copy. Loading another source can replace it.
+
+1. [Search for PHQ in PSYCHIATRY](https://ohdsi.github.io/CustomVocabularyBrowser/?repository=TuftsCTSI%2FCVB&ref=a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd&vocabulary=PSYCHIATRY&q=PHQ).
+   This snapshot contains three matches: PHQ, PHQ-2 and PHQ-9.
+2. Change the search to `PHQ-9`. Open the single **Exact synonym** match.
+   Its source code is `PSYWG10052` and its concept ID is `2071500052`.
+3. Expand **File provenance** to check the [source row](https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_delta.csv#L53).
+4. Under **Relationships**, find **Maps to** and choose **View in Athena**.
+   The [mapping](https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_relationship_delta.csv#L117)
+   points to OMOP concept ID `44804610` in the SNOMED vocabulary.
+
+The mapping identifies the questionnaire. If the site supplies only “PHQ”,
+confirm the version with the site before using the PHQ-9 mapping. A total
+score needs its own record.
 
 ## Contents
 
@@ -25,7 +47,7 @@ new site builds contain code and static assets only, never vocabulary packages.
 - [Known limitations](#known-limitations)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
-- [Proposed OHDSI integration](#proposed-ohdsi-integration)
+- [OHDSI integration](#ohdsi-integration)
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
 
@@ -78,7 +100,7 @@ Useful background:
 - Accepts a user-selected local folder without uploading its files.
 - Keeps incomplete packages visible with an explanation of missing data.
 - Preserves search, filter, paging, sorting, and selected-concept state in the
-  browser URL.
+  browser URL for public sources.
 - Uses only local application scripts, styles, and fonts at runtime.
 
 ## Using the browser
@@ -106,8 +128,10 @@ The interface is usable without package data; search becomes available after a
 valid package is selected. Conversion, joins and search indexes are built on
 the fly from the chosen tables. Local conversion uses a Web Worker where available.
 
-After the source is loaded, select a ready vocabulary package. Incomplete or
-invalid packages remain visible but cannot be searched.
+Open **Package scope**, tick one or more packages and choose **Apply selected
+packages**. To focus on a single package, first clear **All available packages**.
+If a package cannot be searched, check the status message and run
+**Vocabulary quality control** → **Run quality checks**.
 
 ### 2. Search concepts
 
@@ -140,15 +164,25 @@ the slider, or swipe the table on touch screens. The native scrollbar also remai
 
 ### 4. Inspect a concept
 
-Select a concept name in the results table to open its details. The details view
-can include:
+Select the concept ID or name in the results table to inspect the following details.
 
 - core OMOP fields and validity dates;
-- source repository, package, file, and row provenance;
+- source system, package, file, and row provenance;
 - synonyms associated with the local concept;
 - outgoing and incoming relationships;
 - unresolved external relationship endpoints;
 - ancestors and descendants when usable hierarchy data exist.
+
+### 5. Review or share a record
+
+Use **Copy concept ID** for an identifier. For public sources, **Copy concept
+link** includes the search context. Use a fixed commit instead of a moving branch
+when the review needs to be reproducible. Local URLs omit the query and concept.
+
+See [Review and share](https://ohdsi.github.io/CustomVocabularyBrowser/guide.html#review)
+before using **Submit custom concept**. For public sources, validating a draft
+can open a prefilled GitHub issue and send its contents to GitHub before you
+publish anything.
 
 ## Supported source formats
 
@@ -220,8 +254,8 @@ Supported selections include a repository root, one package directory, or its
 
 Local CSV contents stay on the user's computer and are processed in browser
 memory. They are not uploaded by this application. The absolute local path is
-not written to the URL. A folder must be selected again after a reload or when a
-shared URL is opened in another browser.
+not written to the URL. After a reload, reselect the folder or reopen a
+previously saved copy. Sharing the URL does not transfer local files.
 
 ## Vocabulary package structure
 
@@ -258,6 +292,9 @@ concept_delta.csv
 concept_synonym_delta.csv
 concept_relationship_delta.csv
 ```
+
+The browser also accepts `concept.csv`, `concept_synonym.csv` and
+`concept_relationship.csv`. Provide only one filename per table.
 
 An empty synonym or relationship table is allowed, but the file and its header
 must still be present. A package with only concepts is intentionally shown as
@@ -489,6 +526,7 @@ fonts into `dist/`; it does not copy a local `browser/data/` folder.
 │   ├── css/                 # application styles
 │   ├── fonts/               # locally bundled font and font license
 │   ├── js/                  # model, services, store, URL state, and UI modules
+│   ├── guide.html           # step-by-step guide with a pinned PHQ-9 example
 │   └── index.html
 ├── scripts/                 # build, validation, benchmark, and local server
 ├── tests/                   # unit, integration, and generated-fixture helpers

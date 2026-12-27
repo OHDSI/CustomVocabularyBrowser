@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; style-src 'self'; font-src 'self'; form-action 'none'">
+    <title>How to use the Custom Vocabulary Browser | OHDSI</title>
+    <meta name="description" content="Use the Custom Vocabulary Browser to distinguish PHQ-9 from PHQ-2, verify an OMOP mapping in Athena and trace the source record without SQL.">
+    <link rel="stylesheet" href="css/vocabulary-browser.css">
+    <link rel="stylesheet" href="css/guide.css">
+  </head>
+  <body class="guide">
+    <a class="skip-link" href="#walkthrough">Skip to the example</a>
+    <header class="guide-header">
+      <nav aria-label="Project">
+        <a href="./">Custom Vocabulary Browser</a>
+        <a href="https://github.com/OHDSI/CustomVocabularyBrowser">GitHub repository</a>
+      </nav>
+    </header>
+    <main>
+      <p class="kicker">OHDSI · Step-by-step guide</p>
+      <h1>How to review a custom OMOP vocabulary</h1>
+      <p class="intro">A site calls its questionnaire <strong>PHQ</strong>. Your study needs the nine-item version.
+        Which record identifies PHQ-9, and how can you check the mapping?</p>
+      <p>Follow the source code from a custom vocabulary to its target in Athena.
+        Then share the exact record with the person who will review the mapping.</p>
+      <nav class="guide-sections" aria-label="On this page">
+        <a href="#walkthrough">Try the PHQ-9 example</a>
+        <a href="#sources">Load your data</a>
+        <a href="#search">Refine a search</a>
+        <a href="#review">Review and share</a>
+        <a href="#help">Troubleshoot</a>
+      </nav>
+
+      <section id="walkthrough" aria-labelledby="example-heading">
+        <h2 id="example-heading">Find the right questionnaire and verify its mapping</h2>
+        <p>The example uses a fixed snapshot of the PSYCHIATRY package in the TuftsCTSI/CVB archive.
+          If you use <strong>Remember vocabulary on this device</strong>, open the example in a private window
+          to avoid replacing your saved copy.</p>
+        <a class="try-example" href="./?repository=TuftsCTSI%2FCVB&amp;ref=a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd&amp;vocabulary=PSYCHIATRY&amp;q=PHQ" target="_blank" rel="noopener noreferrer">Search for PHQ <span>(new tab)</span></a>
+        <ol class="steps">
+          <li><strong>Compare the three matches.</strong> The first search returns PHQ, PHQ-2 and PHQ-9.
+            The exact match for <code>PHQ</code> names the general questionnaire. It does not specify the version.</li>
+          <li><strong>Narrow the search.</strong> Replace <code>PHQ</code> with <code>PHQ-9</code>.
+            One result remains. Its <strong>Match reason</strong> is <strong>Exact synonym</strong>.
+            On a narrow screen, use <strong>Scroll columns</strong> to see that field.</li>
+          <li><strong>Open the result.</strong> Under <strong>Concept identity</strong>, check the source code
+            <code>PSYWG10052</code> and concept ID <code>2071500052</code>. Under <strong>Synonyms</strong>,
+            find <code>PHQ-9</code>.</li>
+          <li><strong>Check the source.</strong> Expand <strong>File provenance</strong> under
+            <strong>Source provenance</strong>. Compare the code and ID with
+            <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_delta.csv#L53">row 53 of concept_delta.csv</a>.</li>
+          <li><strong>Verify the target.</strong> Under <strong>Relationships</strong>, find
+            <strong>Maps to</strong>. Select <strong>View in Athena</strong> to check the target name,
+            vocabulary and validity against the release you use.</li>
+        </ol>
+        <figure>
+          <figcaption>PHQ-9 · Two OMOP concept IDs, one mapping</figcaption>
+          <div class="mapping">
+            <div><strong>2071500052</strong>PSYCHIATRY source</div>
+            <div class="direction">Maps to <span aria-hidden="true">→</span></div>
+            <div><strong>44804610</strong>SNOMED target</div>
+          </div>
+          <p>The <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Ontology/concept_relationship_delta.csv#L117">relationship row</a>
+            links the two IDs. The <a href="https://github.com/TuftsCTSI/CVB/blob/a5b7aeaa10917e0fe70381b2c2f5bbf85700a7cd/PSYCHIATRY/Mappings/psych_mapping.csv#L63">mapping record</a>
+            identifies the nine-item questionnaire. A total score is a separate observation.</p>
+          <p><strong>Review decision.</strong> If the site supplies only “PHQ”, ask which version it uses
+            before applying the PHQ-9 mapping.</p>
+        </figure>
+      </section>
+
+      <section id="sources" aria-labelledby="source-guide">
+        <h2 id="source-guide">Load your own vocabulary</h2>
+        <p>Open the <a href="./">browser</a>. The first visit loads <code>TuftsCTSI/CVB@main</code>.
+          A saved copy may reopen on later visits. Choose one of these sources.</p>
+        <h3>Public GitHub repository</h3>
+        <ol>
+          <li>In <strong>Select source</strong>, enter <code>owner/repository@ref</code> and choose <strong>Load source</strong>.
+            Use a full commit SHA as the ref when a colleague needs to see exactly the same revision.</li>
+          <li>Open <strong>Package scope</strong>. To focus on one package, clear <strong>All available packages</strong>,
+            tick the package and choose <strong>Apply selected packages</strong>.</li>
+        </ol>
+        <h3>Local CSV folder</h3>
+        <ol>
+          <li>Put <code>concept_delta.csv</code>, <code>concept_synonym_delta.csv</code> and
+            <code>concept_relationship_delta.csv</code> together. Each file needs a header, even when it has no data rows.
+            You can omit <code>_delta</code> from the filenames. Supply only one version of each table.</li>
+          <li>Click <strong>Choose local folder</strong> and select the package folder.
+            Selecting its <code>Ontology</code> subfolder alone skips any sibling <code>Mappings</code> folder.
+            You can also select a repository root containing several packages.</li>
+          <li>Check <strong>Package scope</strong> and apply your selection. The browser reads the files locally.
+            Keep the originals. The optional saved copy is unencrypted and may be cleared by the browser.</li>
+        </ol>
+        <p><strong>Clear source</strong> empties the current view. To remove the saved copy, uncheck
+          <strong>Remember vocabulary on this device</strong>.</p>
+      </section>
+
+      <section id="search" aria-labelledby="search-guide">
+        <h2 id="search-guide">Refine a search</h2>
+        <ol>
+          <li>Enter a concept ID, code, name or synonym under <strong>Search concepts</strong>. Check
+            <strong>Match reason</strong> to distinguish an exact code from a similar name.</li>
+          <li>Search for <code>PHQ</code> again. Under <strong>Domain</strong>, select <strong>Measurement</strong>.
+            PHQ-2 and PHQ-9 remain. Choose <strong>Reset filters</strong> to see all three results.
+            <strong>Clear</strong> removes just the search text.</li>
+          <li>Use <strong>Source system</strong> for the origin of the code and <strong>Vocabulary</strong> for its OMOP
+            vocabulary ID. Two choices in one filter include either value. Choices across filters must all match.</li>
+          <li>Open a result. Check validity dates and the invalid reason. Under <strong>Hierarchy</strong>, look for
+            <strong>Is a</strong> (parents) and <strong>Subsumes</strong> (children). These describe broader or narrower
+            concepts. Use <strong>Maps to</strong> to find mapping targets.</li>
+        </ol>
+      </section>
+
+      <section id="review" aria-labelledby="review-guide">
+        <h2 id="review-guide">Review and share your findings</h2>
+        <h3>Check the package</h3>
+        <p>Open <strong>Vocabulary quality control</strong> and choose <strong>Run quality checks</strong>.
+          Check the scope, errors and warnings. Use <strong>Download full quality report</strong> to keep the findings.</p>
+        <p>Quality checks cover the selected packages. To investigate a warning, match the file and row
+          in the report to the record you are reviewing. A warning elsewhere in the package may concern a different code.</p>
+        <h3>Share a record</h3>
+        <p>In <strong>Concept details</strong>, use <strong>Copy concept ID</strong> for a single identifier.
+          For a public source, <strong>Copy concept link</strong> includes the search context.
+          Check the URL before sharing. Local views omit the concept and query from the URL.</p>
+        <h3>Propose a change</h3>
+        <p>Open <strong>Submit custom concept</strong>. Choose <strong>Custom concept</strong> or <strong>Mapping</strong>
+          under <strong>Draft type</strong>. Fill in the fields and check the destination repository.</p>
+        <p class="caution"><strong>Before validation</strong> · For a public source, <strong>Validate and preview</strong>
+          can open a prefilled issue and send draft text to GitHub immediately. Keep patient data, credentials and
+          confidential material out of the form.</p>
+        <p>For local work, use <strong>Validate and preview</strong> and <strong>Download draft JSON</strong>.
+          Sharing a local draft with GitHub requires separate confirmation. Publishing an issue requires submission on GitHub.
+          The browser leaves the source tables unchanged.</p>
+      </section>
+
+      <section id="help" aria-labelledby="help-heading">
+        <h2 id="help-heading">Troubleshooting</h2>
+        <dl>
+          <dt>Search is disabled</dt>
+          <dd>Wait for loading to finish. Check the selected package and its three required files against the
+            <a href="https://github.com/OHDSI/CustomVocabularyBrowser#csv-requirements">CSV requirements</a>.</dd>
+          <dt>A target has only an ID</dt>
+          <dd>The package may reference an external concept. Use <strong>View in Athena</strong> when available.
+            Otherwise, verify the ID against the vocabulary release used by your project.</dd>
+          <dt>GitHub returns 403 or 429</dt>
+          <dd>Check that the repository is public. If you have reached a request limit, retry later or open a local copy.</dd>
+        </dl>
+      </section>
+      <footer><a href="#walkthrough">Back to the example</a> <a href="./">Open the browser</a></footer>
+    </main>
+  </body>
+</html>

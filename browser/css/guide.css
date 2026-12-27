@@ -1,0 +1,95 @@
+.guide {
+  background: var(--surface);
+  font: 1.075rem/1.6 system-ui, sans-serif;
+  color: #30372d;
+  overflow-wrap: anywhere;
+}
+
+.guide main, .guide-header nav {
+  width: min(100% - 2.5rem, 49rem);
+  margin: auto;
+}
+
+.guide-header {
+  background: var(--athena-green);
+  border-bottom: .35rem solid var(--navy-deep);
+}
+
+.guide nav, .guide footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1.4rem;
+}
+
+.guide-header nav, .guide footer {
+  padding: 1rem 0;
+  justify-content: space-between;
+}
+
+.guide a {
+  color: #006179;
+  text-underline-offset: .2em;
+  text-decoration-thickness: .08em;
+}
+
+.guide a:hover { text-decoration-thickness: .15em; }
+.guide-header a { color: #18260d; font-weight: 650; }
+.guide-header a:first-child { font: 750 1.45rem "Roboto Condensed", sans-serif; }
+.guide h1, .guide h2, .guide h3 {
+  margin: 0;
+  line-height: 1.15;
+  text-wrap: balance;
+  font-family: "Roboto Condensed", sans-serif;
+  color: #23321c;
+}
+
+.guide h1 { font-size: clamp(2.15rem, 4.3vw, 2.65rem); letter-spacing: -.025em; }
+.guide h2 { font-size: clamp(1.7rem, 4.4vw, 2.1rem); }
+.guide h3 { margin-top: 1.5rem; font-size: 1.35rem; }
+.guide .kicker, .guide figcaption {
+  margin: 2.5rem 0 .7rem;
+  font: 750 .95rem "Roboto Condensed", sans-serif;
+  color: #45681e;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.guide .intro { font-size: 1.2rem; line-height: 1.5; }
+.guide p { margin: .8rem 0; }
+.guide code { font-size: .91em; background: #f2f4ee; padding: .08em .25em; }
+.guide .guide-sections { font-size: 1rem; margin: 1.5rem 0; }
+.guide section { padding: 1.9rem 0; border-top: 1px solid #cbd3c4; }
+.guide ol { padding-left: 1.65rem; margin: 1rem 0 0; }
+.guide li { padding-left: .45rem; margin-top: .8rem; }
+.guide li::marker { color: #4d7024; font-weight: 750; }
+.guide .try-example, .guide .skip-link { background: var(--teal-dark); color: white; }
+.guide .try-example {
+  display: inline-block;
+  padding: .65rem 1rem;
+  margin: .25rem 0 .4rem;
+  text-decoration: none;
+  border-radius: .25rem;
+  font-weight: 650;
+}
+.guide .try-example span { font-size: .9rem; font-weight: 400; }
+.guide .try-example:hover { background: #690049; }
+.guide figure, .guide .caution { margin: 1.5rem 0 0; padding: 1.15rem; }
+.guide figure { background: #f3f7ee; border-left: .28rem solid var(--athena-green); }
+.guide figcaption { margin: 0 0 .7rem; }
+.guide .mapping { display: flex; justify-content: space-between; gap: .8rem; align-items: center; }
+.guide .mapping strong { display: block; font: 700 1.25rem monospace; }
+.guide .direction { color: #45681e; font-weight: 700; white-space: nowrap; }
+.guide figure p { font-size: 1rem; margin-bottom: 0; }
+.guide .caution { background: #fff6e4; border-left: .28rem solid #bd7015; }
+.guide dt { margin-top: 1rem; font-weight: 700; }
+.guide dd { margin: .15rem 0 0; }
+.guide footer { border-top: 1px solid #cbd3c4; margin-bottom: 2rem; }
+
+@media (max-width: 40rem) {
+  .guide { font-size: 1rem; }
+  .guide .mapping { flex-direction: column; align-items: flex-start; }
+  .guide .direction span { display: inline-block; transform: rotate(90deg); }
+  .guide .kicker { margin-top: 1.7rem; }
+  .guide section { padding: 1.4rem 0; }
+}
